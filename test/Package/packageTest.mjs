@@ -96,7 +96,9 @@ try {
     if (packOutput === undefined) {
         throw new Error("npm pack failed");
     }
-    const packInfo = JSON.parse(packOutput)[0];
+    // npm pack still runs prepare, and webpack --progress writes to stdout ahead of the JSON.
+    const packJsonStart = packOutput.lastIndexOf("\n[");
+    const packInfo = JSON.parse(packOutput.slice(packJsonStart < 0 ? 0 : packJsonStart + 1))[0];
     const packedFiles = packInfo.files.map((file) => file.path);
     for (const file of expectedFiles) {
         check(packedFiles.includes(file), `the package contains ${file}`);

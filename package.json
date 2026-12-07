@@ -1,5 +1,5 @@
 {
-  "name": "opensheetmusicdisplay",
+  "name": "osmdplusv4",
   "version": "3.0.0",
   "description": "Fork of OpenSheetMusicDisplay that adds MusicXML 4.0 and 4.1 draft support on the upstream engine. Not an official OSMD release.",
   "main": "build/opensheetmusicdisplay.min.js",

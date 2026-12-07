@@ -26,7 +26,7 @@
 | H1 | 在 GitHub 上把 `opensheetmusicdisplay/opensheetmusicdisplay` fork 到 `lizouzt` 账号下 | GitHub 只允许同一 fork 网络内的仓库向上游提 PR；当前 `lizouzt/Mini-OSMD` 不是 fork | 全部 |
 | H2 | 决定 `lizouzt/Mini-OSMD` 的去向。建议：在 README 顶部指向新 fork，然后归档 | 避免两个项目并存造成混淆 | 阶段 6 |
 | H3 | 决定是否重写 Mini-OSMD 的 git 历史，清除已移除的乐谱文件（见核查文档第 3 节） | 需要强制推送，只能由所有者执行 | 阶段 6 |
-| H4 | 确定 npm 包名，例如 `@lizouzt/osmd-musicxml4`；不能用 `opensheetmusicdisplay` | 包名被占用，且不能暗示官方 | 阶段 6 |
+| H4 | npm 包名定为 `osmdplusv4`，不用 `opensheetmusicdisplay` | 包名被占用，且不能暗示官方。2026-12-07 由所有者确定 | 阶段 6 |
 | H5 | 对较大的设计（阶段 3 的工作包 WP-2、WP-8）先在上游开 issue 或 discussion 征求维护者意见 | 提高 PR 被接受的概率 | WP-2、WP-8 |
 
 ## 3. 仓库与分支模型（fork 内）
@@ -180,7 +180,7 @@ xmllint --noout --schema /tmp/w3c-musicxml/schema/musicxml.xsd test/data/test_mx
 
 1. README：说明项目基于 OSMD、与上游的关系、MusicXML 4.0 / 4.1 支持矩阵链接，并包含阶段 1 的测试数据来源声明；不得暗示是官方版本。
 2. `LICENSE` 保留上游原文，另加我们的版权行；`THIRD_PARTY_NOTICES.md` 列出 OSMD（BSD-3）、VexFlow（MIT）、jszip（MIT，选用其 MIT 许可）、loglevel（MIT）、typescript-collections（MIT），以及 W3C 派生测试文件的归属声明。
-3. npm 包名使用 H4 确定的名字。上游 `package.json` 的 `files` 字段只包含 `build/dist/src`、`build/opensheetmusicdisplay.min.js`、`AUTHORS`、`CHANGELOG.md`、`README.md`、`external`，不含 `test/data`；保持这一点，并用 `npm pack --dry-run` 确认包里没有乐谱文件。
+3. npm 包名是 `osmdplusv4`。上游 `package.json` 的 `files` 字段只包含 `build/dist/src`、`build/opensheetmusicdisplay.min.js`、`AUTHORS`、`CHANGELOG.md`、`README.md`、`external`，不含 `test/data`；保持这一点，并用 `npm pack --dry-run` 确认包里没有乐谱文件。
 4. 公开 demo 只能用阶段 1 的 fork 专属 demo 构建，样例只来自 `fork-docs/release-samples.csv`；不得直接部署上游 demo 或开发服务器。
 5. fork 的 CI 跑：lint、`npm test`、`check-release-samples`、新测试文件的 XSD 校验、视觉回归。
 6. 完成 H2 / H3 后，在 Mini-OSMD 的 README 顶部指向新项目。

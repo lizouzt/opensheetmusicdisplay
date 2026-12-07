@@ -13,6 +13,7 @@
     "test": "tsc --noEmit -p tsconfig.json && vitest run",
     "test:package": "node ./test/Package/packageTest.mjs",
     "check:release-samples": "node tools/check-release-samples.mjs",
+    "check:xsd": "node tools/check-mxl4-xsd.mjs",
     "pretest:watch": "npm run prebuild",
     "test:watch": "vitest --browser.headless=false",
     "prebuild": "npm run prebuildVexflow",

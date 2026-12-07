@@ -35,3 +35,19 @@
 ## 验收
 
 本提交只增加 `fork-docs/` 下的文档。`release` 相对 `upstream/develop` 没有源码、测试数据或构建配置差异。
+
+## 2026-12-07 同步到上游 3.0.0
+
+`develop` 已快进到 `upstream/develop` `3bfed9f0`（上游时间 2026-12-02 14:26:50 +0100，台北时间同日 21:26）。`release` 把该提交合并进来。测试改用 Vitest 5 的浏览器模式。这台机器没有 Firefox，完整套件用 `TEST_BROWSERS=chrome`。合并冲突解开并修好选择器和踏板接口后，1233 个测试通过。
+
+`test/data` 与 `demo/` 相对 `upstream/develop` 只多出本 fork 的 `test_mxl4_*`。`staff-divide` 从无效的 `<print>` 子元素改到规范要求的 `<direction><direction-type>`，读取端两处都认。40 个 `test_mxl4_*` 已用 `tools/schema/` 里的 W3C schema 校验（4.0 标签 `v4.0` `799e2def`，4.1 草案 `gh-pages` `51243ac4`）。
+
+阶段 4.3：2026-12-07 17:54–17:56（Asia/Taipei），Chrome 157.0.8103.50，`test/performance/chromeAB.mjs`，样例 `ActorPreludeSample.xml`（不进入发布清单）。基线包是 `upstream/develop` `3bfed9f0` 的生产构建，对照包是合并后的 `release`。3 个会话、每会话 8 轮、2 轮预热。`load()` 基线中位数 136.8 ms，release 为 −1.7%（会话中位数 −2.2% 到 −1.3%）。`render()` 加浏览器排版的中位数基线 295.7 ms，release 为 +2.0%（会话中位数 −2.5% 到 +3.3%；排版阶段 +1.0%，天际线 +2.5%，绘制 +2.8%）。回退不超过 5%。
+
+阶段 4.1 已按 `3bfed9f0` 重跑，文字结论在 `fork-docs/visual-regression.md` 的 2026-12-07 一节。共同图片 556 张里 521 张相同；差异来自本 fork 已有的小节号、`<staff-size>` 和 `test_mxl4_*` 绘制。图片不入库。
+
+阶段 4.2 的 MuseScore / Dorico / Sibelius / Finale 自建导出仍未做：这台环境没有这些软件，也不下载别人的乐谱。
+
+公开 demo 已在 <https://lizouzt.github.io/opensheetmusicdisplay/>（GitHub Pages，`build_type` 为 workflow）。这次查看时页面是 2026-11-03 10:23（Asia/Taipei）的构建，标题为 “Fork demo (not the official OSMD demo)”。把本次 `release` 推上去之后，`release-samples` 工作流会再部署一次。
+
+阶段 6.3 的 npm 包名仍是 `opensheetmusicdisplay`，等所有者选定（计划里的 H4）。阶段 6.4 的 GitHub Pages 工作流已在仓库里，站点要所有者在 Settings → Pages 把 Source 设为 GitHub Actions 之后才会出现。阶段 5 和 H5 已取消，不向上游提拉取请求。H2 / H3 仍由所有者决定，不改写历史。

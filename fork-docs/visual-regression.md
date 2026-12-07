@@ -52,3 +52,20 @@ webpack 对当前源码做了一次生产构建，输出与已有的 `build/open
 ## 没有算作意外的范围
 
 阶段 4 里用 MuseScore、Dorico、Sibelius、Finale 自写导出的兼容样例，以及大乐谱的性能对比，这次没有做。
+
+## 2026-12-07 相对上游 3.0.0 重跑
+
+比对时间：2026-12-07 17:57（Asia/Taipei）。基线包是 `upstream/develop` `3bfed9f0` 的生产构建，当前包是合并后的 `release`。两边渲染同一份 `test/data`（含本 fork 的 `test_mxl4_*`），命令是 `generateImages_browserless.mjs`，页面宽高 0，`--osmdtesting`。比对是 `visualRegression.mjs`，像素差为 0 才算相同。图片留在临时目录，不入库。
+
+共同图片 556 张，521 张 0 像素差异，35 张有差异。另外 2 张只在 release 生成成功：`test_mxl4_packaging.mxl`（上游构建报 `SyntaxError: The string did not match the expected pattern`）和 `test_mxl4_score_timewise.musicxml`（上游拒绝 timewise）。没有其他加载失败。
+
+`ActorPreludeSample.xml` 两边都超过 32767 像素而被截断。上游警告高度 37452.1，release 警告高度 38164.1。这和 2026-11-03 的错位同一类：文件里同时有 `measure-numbering` 和 `<staff-size>`。
+
+上游样例里的其余差异仍是这两项已经合入的行为，不是这次合并新引入的画错：
+
+| 图片 | 原因 |
+|---|---|
+| `Dichterliebe01`、`Beethoven_AnDieFerneGeliebte`（含 bbox / skybottomline）、`Mozart_AnChloe`、`Saltarello`（xml 和 mxl）、`Debussy_Mandoline`、`Mozart_Clarinet_Quintet_Excerpt`、`Mozart_DasVeilchen`、`OSMD_function_test_measuresToDraw_Beethoven_AnDieFerneGeliebte`、`test_drum_tuplet_flat_beams_Siebener_Endstreich_testFlam` | `<measure-numbering>` 生效后少画了中间小节号，或整页略变矮 |
+| `test_slide_glissando`、`test_tab_rhythm_dots`、`test_wedge_overlap_1477`、`test_tabs_bend_spans_musescore`、`test_tabs_x-align_vertically` | 上游 3.0.0 仍不读 `<staff-size>`。本 fork 按百分比缩放，谱表变高或线距改变。`test_tab_rhythm_dots` 和 `test_tabs_bend_spans_musescore` 是上游 3.0.0 新增的样例，所以 11 月的清单里没有 |
+
+`test_mxl4_*` 的像素差是 4.0 / 4.1 绘制（级数、函数、数字低音、小节号、谱线细节、声部方向、分谱括号、微分音、反复记号、连音符括号、滑音、弯音）相对上游忽略这些元素的结果。`staff-divide` 已改成 schema 规定的 `<direction><direction-type>`，读取端仍认原来的 `<print>` 位置。

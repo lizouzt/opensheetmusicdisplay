@@ -41,6 +41,9 @@ jobs:
         env:
           CI: true
 
+      - name: Validate MusicXML 4 test scores
+        run: npm run check:xsd
+
       # the npm package (npm pack): its files, require(), script tag, typings, and that "dependencies" are enough
       - name: Test package
         run: npm run test:package

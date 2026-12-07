@@ -202,14 +202,7 @@ export class InstrumentReader {
             if (newPageAttr?.value === "yes") {
               currentMeasure.printNewPageXml = true;
             }
-            const staffDivideNode: IXmlElement = xmlNode.element("staff-divide");
-            const staffDivideType: string = staffDivideNode?.attribute("type")?.value;
-            if (staffDivideType === StaffDivideType.Down || staffDivideType === StaffDivideType.Up
-                || staffDivideType === StaffDivideType.UpDown) {
-              const colorValue: string = staffDivideNode.attribute("color")?.value ?? "";
-              const hexColor: string = /^#[0-9A-Fa-f]{6}$/.test(colorValue) ? colorValue : undefined;
-              currentMeasure.setStaffDivide(this.inSourceMeasureInstrumentIndex, staffDivideType, hexColor);
-            }
+            this.readStaffDivide(xmlNode, currentMeasure);
             this.readMeasureNumbering(xmlNode);
           } else if (xmlNode.name === "attributes") {
             const divisionsNode: IXmlElement = xmlNode.element("divisions");
@@ -533,6 +526,9 @@ export class InstrumentReader {
               previousFraction = new Fraction(0, 1);
             }
           } else if (xmlNode.name === "direction") {
+            for (const staffDivideParent of xmlNode.elements("direction-type")) {
+              this.readStaffDivide(staffDivideParent, currentMeasure);
+            }
             this.readDirectionAnnotations(xmlNode, currentFraction);
             const directionTypeNodes: IXmlElement[] = xmlNode.elements("direction-type");
             const directionTypeNode: IXmlElement = directionTypeNodes[0]; // kept for repetition handler
@@ -2113,6 +2109,21 @@ export class InstrumentReader {
     }
     for (const change of xmlNode.elements("instrument-change")) {
       this.currentMeasure.InstrumentChanges.push(readInstrumentChange(change, currentFraction.RealValue));
+    }
+  }
+
+  /**
+   * MusicXML 4.0 staff-divide lives in direction-type. Also accept it under print,
+   * which is where the first fork scores put it.
+   */
+  private readStaffDivide(container: IXmlElement, currentMeasure: SourceMeasure): void {
+    const staffDivideNode: IXmlElement = container.element("staff-divide");
+    const staffDivideType: string = staffDivideNode?.attribute("type")?.value;
+    if (staffDivideType === StaffDivideType.Down || staffDivideType === StaffDivideType.Up
+        || staffDivideType === StaffDivideType.UpDown) {
+      const colorValue: string = staffDivideNode.attribute("color")?.value ?? "";
+      const hexColor: string = /^#[0-9A-Fa-f]{6}$/.test(colorValue) ? colorValue : undefined;
+      currentMeasure.setStaffDivide(this.inSourceMeasureInstrumentIndex, staffDivideType, hexColor);
     }
   }
 

@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { expect } from "vitest";
 import { OpenSheetMusicDisplay } from "../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
 import { TestUtils } from "../../Util/TestUtils";
 import { KeyInstruction } from "../../../src/MusicalScore/VoiceData/Instructions/KeyInstruction";
@@ -55,7 +55,7 @@ describe("MusicXML 4.0 smufl names", () => {
         expect(waves[0].Smufl).to.equal("wiggleTrill");
         osmd.render();
         expect(container.innerHTML.includes("wiggleTrill")).to.equal(false);
-        expect(container.querySelectorAll("g.vf-notehead").length).to.equal(4);
+        expect(container.querySelectorAll(".vf-notehead").length).to.equal(4);
     });
 
     it("stores percussion pictogram names without drawing them", async () => {
@@ -72,7 +72,7 @@ describe("MusicXML 4.0 smufl names", () => {
         osmd.render();
         expect(container.innerHTML.includes("pictAnvil")).to.equal(false);
         expect(container.innerHTML.includes("pictTimpani")).to.equal(false);
-        expect(container.querySelectorAll("g.vf-notehead").length).to.equal(4);
+        expect(container.querySelectorAll(".vf-notehead").length).to.equal(4);
     });
 
     it("stores medieval and Kievan smufl names and still uses the standard accidental", async () => {
@@ -96,6 +96,6 @@ describe("MusicXML 4.0 smufl names", () => {
         osmd.render();
         expect(container.innerHTML.includes("medRenFlat1")).to.equal(false);
         expect(container.innerHTML.includes("kievanAccidentalSharp")).to.equal(false);
-        expect(container.querySelectorAll("g.vf-notehead").length).to.equal(4);
+        expect(container.querySelectorAll(".vf-notehead").length).to.equal(4);
     });
 });

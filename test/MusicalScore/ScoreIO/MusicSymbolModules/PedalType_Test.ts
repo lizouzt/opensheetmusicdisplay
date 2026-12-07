@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { expect } from "vitest";
 import Vex from "vexflow";
 import { OpenSheetMusicDisplay } from "../../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
 import { TestUtils } from "../../../Util/TestUtils";
@@ -29,7 +29,7 @@ describe("Pedal discontinue and resume", () => {
         const osmd: OpenSheetMusicDisplay = TestUtils.createOpenSheetMusicDisplay(TestUtils.getDivElement(document));
         await osmd.load(TestUtils.getScore("test_mxl4_pedal_discontinue_resume.musicxml"));
         const pedals: Pedal[] = pedalStarts(osmd.Sheet);
-        expect(pedals.map(pedal => [pedal.OpenBegin, pedal.OpenEnd, pedal.IsLine])).to.deep.equal([
+        expect(pedals.map(pedal => [pedal.BeginsWithoutHook, pedal.EndsWithoutHook, pedal.IsLine])).to.deep.equal([
             [false, true, true],
             [true, false, true],
         ]);
@@ -37,9 +37,13 @@ describe("Pedal discontinue and resume", () => {
         osmd.render();
         const drawn: VexFlowPedal[] = osmd.GraphicSheet.MusicPages[0].MusicSystems[0].StaffLines[0].Pedals as VexFlowPedal[];
         const styles: any = Vex.Flow.PedalMarking.Styles as any;
-        expect(drawn.map(pedal => (pedal.getPedalMarking() as any).style)).to.deep.equal([
-            styles.BRACKET_OPEN_END,
-            styles.BRACKET_OPEN_BEGIN,
+        // discontinue omits the end hook via EndsWithoutHook. resume uses the open-begin bracket style.
+        expect(drawn.map(pedal => {
+            const marking: any = pedal.getPedalMarking();
+            return [marking.EndsWithoutHook === true, marking.style === styles.BRACKET_OPEN_BEGIN];
+        })).to.deep.equal([
+            [true, false],
+            [false, true],
         ]);
         osmd.clear();
     });

@@ -1,6 +1,6 @@
 import {Pitch} from "../../Common/DataObjects/Pitch";
 import {KeyInstruction} from "./Instructions/KeyInstruction";
-import {MusicSheetCalculator} from "../Graphical/MusicSheetCalculator";
+import { ITransposeCalculator } from "../Interfaces/ITransposeCalculator";
 import {AccidentalEnum} from "../../Common/DataObjects/Pitch";
 import { EngravingRules } from "../Graphical/EngravingRules";
 import { PlacementEnum } from "./Expressions/AbstractExpression";
@@ -85,20 +85,25 @@ export class ChordSymbolContainer {
         return this.degrees;
     }
 
-    public static calculateChordText(chordSymbol: ChordSymbolContainer, transposeHalftones: number, keyInstruction: KeyInstruction): string {
+    /** The text of the chord symbol, its root and bass transposed by transposeHalftones with transposeCalculator
+     *  (OSMD passes its instance's calculator, EngravingRules.TransposeCalculator). Without a calculator,
+     *  the pitches aren't transposed.
+     */
+    public static calculateChordText(chordSymbol: ChordSymbolContainer, transposeHalftones: number, keyInstruction: KeyInstruction,
+                                     transposeCalculator?: ITransposeCalculator): string {
         // if (!chordSymbol) { // undefined
         //     return; // handled in VexFlowGraphicalSymbolFactory.createChordSymbols
         // }
         if (chordSymbol.HarmonyChords.length > 0) {
-            return chordSymbol.formatHarmony(transposeHalftones, keyInstruction);
+            return chordSymbol.formatHarmony(transposeHalftones, keyInstruction, transposeCalculator);
         }
         if (chordSymbol.NumeralText !== undefined) { // if(chordSymbol.NumeralText) doesn't match empty string
             return chordSymbol.NumeralText;
         }
         let transposedRootPitch: Pitch = chordSymbol.RootPitch;
 
-        if (MusicSheetCalculator.transposeCalculator) {
-            transposedRootPitch = MusicSheetCalculator.transposeCalculator.transposePitch(
+        if (transposeCalculator) {
+            transposedRootPitch = transposeCalculator.transposePitch(
                 chordSymbol.RootPitch,
                 keyInstruction,
                 transposeHalftones,
@@ -190,8 +195,8 @@ export class ChordSymbolContainer {
         // bass
         if (chordSymbol.BassPitch) {
             let transposedBassPitch: Pitch = chordSymbol.BassPitch;
-            if (MusicSheetCalculator.transposeCalculator) {
-                transposedBassPitch = MusicSheetCalculator.transposeCalculator.transposePitch(
+            if (transposeCalculator) {
+                transposedBassPitch = transposeCalculator.transposePitch(
                     chordSymbol.BassPitch,
                     keyInstruction,
                     transposeHalftones,
@@ -205,10 +210,11 @@ export class ChordSymbolContainer {
         return text;
     }
 
-    private formatHarmony(transposeHalftones: number, keyInstruction: KeyInstruction): string {
+    private formatHarmony(transposeHalftones: number, keyInstruction: KeyInstruction,
+                          transposeCalculator?: ITransposeCalculator): string {
         const parts: string[] = [];
         for (const chord of this.HarmonyChords) {
-            parts.push(this.formatHarmonyChord(chord, transposeHalftones, keyInstruction));
+            parts.push(this.formatHarmonyChord(chord, transposeHalftones, keyInstruction, transposeCalculator));
         }
         if (parts.length <= 1) {
             return parts[0] ?? "";
@@ -224,7 +230,8 @@ export class ChordSymbolContainer {
         return parts.join(" / ");
     }
 
-    private formatHarmonyChord(chord: HarmonyChord, transposeHalftones: number, keyInstruction: KeyInstruction): string {
+    private formatHarmonyChord(chord: HarmonyChord, transposeHalftones: number, keyInstruction: KeyInstruction,
+                                transposeCalculator?: ITransposeCalculator): string {
         let text: string = "";
         if (chord.NumeralFifths !== undefined && chord.NumeralKeyPrint) {
             text += this.keySignatureText(chord.NumeralFifths);
@@ -233,7 +240,8 @@ export class ChordSymbolContainer {
             }
         }
         const alterText: string = chord.NumeralAlter && chord.NumeralAlterPrint ? this.numeralAlterText(chord.NumeralAlter) : "";
-        const body: string = chord.NumeralText ?? chord.FunctionText ?? this.rootLetter(chord.RootPitch, transposeHalftones, keyInstruction);
+        const body: string = chord.NumeralText ?? chord.FunctionText ??
+            this.rootLetter(chord.RootPitch, transposeHalftones, keyInstruction, transposeCalculator);
         if (chord.NumeralAlterOnLeft) {
             text += alterText + body;
         } else {
@@ -248,7 +256,7 @@ export class ChordSymbolContainer {
             }
         }
         if (chord.BassPitch) {
-            text = this.appendBass(text, this.pitchLetter(chord.BassPitch, transposeHalftones, keyInstruction), chord);
+            text = this.appendBass(text, this.pitchLetter(chord.BassPitch, transposeHalftones, keyInstruction, transposeCalculator), chord);
         }
         return text;
     }
@@ -264,17 +272,19 @@ export class ChordSymbolContainer {
         return word !== undefined ? `${text} ${word} ${bass}` : `${text}/${bass}`;
     }
 
-    private rootLetter(root: Pitch, transposeHalftones: number, keyInstruction: KeyInstruction): string {
+    private rootLetter(root: Pitch, transposeHalftones: number, keyInstruction: KeyInstruction,
+                       transposeCalculator?: ITransposeCalculator): string {
         if (!root) {
             return "";
         }
-        return this.pitchLetter(root, transposeHalftones, keyInstruction);
+        return this.pitchLetter(root, transposeHalftones, keyInstruction, transposeCalculator);
     }
 
-    private pitchLetter(pitch: Pitch, transposeHalftones: number, keyInstruction: KeyInstruction): string {
+    private pitchLetter(pitch: Pitch, transposeHalftones: number, keyInstruction: KeyInstruction,
+                        transposeCalculator?: ITransposeCalculator): string {
         let transposed: Pitch = pitch;
-        if (MusicSheetCalculator.transposeCalculator) {
-            transposed = MusicSheetCalculator.transposeCalculator.transposePitch(pitch, keyInstruction, transposeHalftones, true);
+        if (transposeCalculator) {
+            transposed = transposeCalculator.transposePitch(pitch, keyInstruction, transposeHalftones, true);
         }
         return Pitch.getNoteEnumString(transposed.FundamentalNote) + this.getTextForAccidental(transposed.Accidental);
     }

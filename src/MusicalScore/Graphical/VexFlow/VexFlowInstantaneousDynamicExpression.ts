@@ -17,14 +17,11 @@ export class VexFlowInstantaneousDynamicExpression extends GraphicalInstantaneou
                                         TextAlignmentEnum.CenterCenter,
                                         this.rules,
                                         this.PositionAndShape);
+        this.label.SVGClass = "osmd-dynamic";
 
         this.label.Label.fontStyle = FontStyles.BoldItalic;
         this.label.setLabelPositionAndShapeBorders();
         this.PositionAndShape.calculateBoundingBox();
-    }
-
-    get InstantaneousDynamic(): InstantaneousDynamicExpression {
-        return this.mInstantaneousDynamicExpression;
     }
 
     get Expression(): string {

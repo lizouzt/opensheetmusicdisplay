@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { expect } from "vitest";
 import { TestUtils } from "../../Util/TestUtils";
 import { OpenSheetMusicDisplay } from "../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
 import { MultiExpression } from "../../../src/MusicalScore/VoiceData/Expressions/MultiExpression";
@@ -25,19 +25,17 @@ describe("MusicXML 4.0 level type", () => {
         return expressions.find((expression: MultiExpression): boolean => expression.LevelText !== undefined);
     }
 
-    it("stores a start level on the dolce direction", (done: Mocha.Done) => {
-        osmd.load(TestUtils.getScore("test_mxl4_level_type.musicxml")).then(() => {
+    it("stores a start level on the dolce direction", async () => {
+        await osmd.load(TestUtils.getScore("test_mxl4_level_type.musicxml"));
             osmd.render();
             const expression: MultiExpression = levelExpression();
             expect(expression.LevelText).to.equal("source A");
             expect(expression.LevelType).to.equal("start");
             expect(expression.MoodList[0].Label).to.equal("dolce");
             expect(container.textContent).to.contain("dolce");
-            done();
-        }).catch(done);
     });
 
-    it("stores single when level has no type", (done: Mocha.Done) => {
+    it("stores single when level has no type", async () => {
         const xml: string = `<?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="4.0">
   <part-list><score-part id="P1"><part-name>Melody</part-name></score-part></part-list>
@@ -49,11 +47,9 @@ describe("MusicXML 4.0 level type", () => {
     <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
   </measure></part>
 </score-partwise>`;
-        osmd.load(xml).then(() => {
+        await osmd.load(xml);
             const expression: MultiExpression = levelExpression();
             expect(expression.LevelText).to.equal("edition");
             expect(expression.LevelType).to.equal("single");
-            done();
-        }).catch(done);
     });
 });

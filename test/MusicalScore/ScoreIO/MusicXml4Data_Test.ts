@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { expect } from "vitest";
 import { OpenSheetMusicDisplay } from "../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
 import { TestUtils } from "../../Util/TestUtils";
 import { Note } from "../../../src/MusicalScore/VoiceData/Note";
@@ -98,7 +98,7 @@ describe("MusicXML 4.0 stored data", () => {
         expect(note.InstrumentIds).to.deep.equal(["P1-I1", "P1-I2"]);
         expect(note.PlaybackInstrumentId).to.equal("P1-I2");
         osmd.render();
-        const noteheads: NodeListOf<Element> = container.querySelectorAll("g.vf-notehead");
+        const noteheads: NodeListOf<Element> = container.querySelectorAll(".vf-notehead");
         const pitched: number = osmd.Sheet.SourceMeasures[0].VerticalSourceStaffEntryContainers.length;
         expect(noteheads.length).to.equal(pitched);
     });
@@ -132,6 +132,6 @@ describe("MusicXML 4.0 stored data", () => {
         expect(sounds[0].midiInstrumentID).to.equal(MidiInstrument.Acoustic_Grand_Piano);
         expect(sounds[7].midiInstrumentID).to.equal(MidiInstrument.Clarinet);
         osmd.render();
-        expect(container.querySelectorAll("g.vf-notehead").length).to.equal(1);
+        expect(container.querySelectorAll(".vf-notehead").length).to.equal(1);
     });
 });

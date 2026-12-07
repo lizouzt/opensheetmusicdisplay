@@ -67,11 +67,13 @@ export class GraphicalChordSymbolContainer extends GraphicalObject {
         boundingBox.calculateBoundingBox();
     }
     private calculateLabel(textHeight: number, transposeHalftones: number, keyInstruction: KeyInstruction): void {
-        const text: string = ChordSymbolContainer.calculateChordText(this.chordSymbolContainer, transposeHalftones, keyInstruction);
+        const text: string = ChordSymbolContainer.calculateChordText(this.chordSymbolContainer, transposeHalftones, keyInstruction,
+            this.rules.TransposeCalculator);
         const placement: PlacementEnum = this.GetChordSymbolContainer.Placement;
         const textAlignment: TextAlignmentEnum = placement === PlacementEnum.Above ?
             this.rules.ChordSymbolTextAlignmentTop : this.rules.ChordSymbolTextAlignmentBottom;
         this.graphicalLabel = new GraphicalLabel(new Label(text), textHeight, textAlignment, this.rules, this.boundingBox);
+        this.graphicalLabel.SVGClass = "osmd-chord-symbol";
         this.graphicalLabel.PositionAndShape.RelativePosition = new PointF2D(this.rules.ChordSymbolRelativeXOffset, 0.0);
         this.graphicalLabel.Label.colorDefault = this.rules.DefaultColorChordSymbol;
     }

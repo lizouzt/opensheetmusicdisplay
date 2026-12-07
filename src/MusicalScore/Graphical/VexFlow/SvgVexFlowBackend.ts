@@ -9,7 +9,7 @@ import {RectangleF2D} from "../../../Common/DataObjects/RectangleF2D";
 import {PointF2D} from "../../../Common/DataObjects/PointF2D";
 import {BackendType} from "../../../OpenSheetMusicDisplay/OSMDOptions";
 import {EngravingRules} from "../EngravingRules";
-import log from "loglevel";
+import { log } from "../../../Common/Logging";
 import { VexFlowGraphicalNote } from "./VexFlowGraphicalNote";
 
 export class SvgVexFlowBackend extends VexFlowBackend {
@@ -46,6 +46,8 @@ export class SvgVexFlowBackend extends VexFlowBackend {
         this.renderer = new VF.Renderer(this.canvas, this.getVexflowBackendType());
         this.ctx = <VF.SVGContext>this.renderer.getContext();
         this.ctx.svg.id = "osmdSvgPage" + this.graphicalMusicPage.PageNumber;
+        // the groups of a note's head, stem and flag and of a beam, see the VexFlowPatch's SVGContext.openGroup()
+        (this.ctx as any).mergeSingleChildGroups = this.rules.SVGMergeSingleChildGroups;
     }
 
     public getContext(): VF.SVGContext {
@@ -185,7 +187,8 @@ export class SvgVexFlowBackend extends VexFlowBackend {
         return node;
     }
 
-    public renderLine(start: PointF2D, stop: PointF2D, color: string = "#FF0000FF", lineWidth: number = 2, id?: string): Node {
+    public renderLine(start: PointF2D, stop: PointF2D, color: string = "#FF0000FF", lineWidth: number = 2, id?: string,
+                      dashes?: number[]): Node {
         this.ctx.save();
         const node: Node = this.ctx.openGroup("line", id);
         this.ctx.beginPath();
@@ -193,6 +196,9 @@ export class SvgVexFlowBackend extends VexFlowBackend {
         this.ctx.lineTo(stop.x, stop.y);
 
         this.ctx.attributes.stroke = color;
+        if (dashes) {
+            (this.ctx as any).setLineDash(dashes); // (typed as a string; restore() below removes it again)
+        }
         //this.ctx.attributes.strokeStyle = color;
         //this.ctx.attributes["font-weight"] = "bold";
         //this.ctx.attributes["stroke-linecap"] = "round";

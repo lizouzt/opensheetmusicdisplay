@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { expect } from "vitest";
 import { TestUtils } from "../../Util/TestUtils";
 import { OpenSheetMusicDisplay } from "../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
 import { Arpeggio, ArpeggioType } from "../../../src/MusicalScore/VoiceData/Arpeggio";
@@ -31,8 +31,8 @@ describe("MusicXML 4.0 arpeggio unbroken", () => {
         return note.Arpeggio;
     }
 
-    it("stores unbroken on the chord and still draws the sign", (done: Mocha.Done) => {
-        osmd.load(TestUtils.getScore("test_mxl4_arpeggiate_unbroken.musicxml")).then(() => {
+    it("stores unbroken on the chord and still draws the sign", async () => {
+        await osmd.load(TestUtils.getScore("test_mxl4_arpeggiate_unbroken.musicxml"));
             osmd.render();
             const sign: Arpeggio = arpeggio();
             expect(sign.Unbroken).to.equal(true);
@@ -40,11 +40,9 @@ describe("MusicXML 4.0 arpeggio unbroken", () => {
             expect(sign.type).to.equal(ArpeggioType.ARPEGGIO_DIRECTIONLESS);
             expect(sign.notes.length).to.equal(3);
             expect(container.querySelectorAll("g.vf-stavenote path").length).to.be.greaterThan(0);
-            done();
-        }).catch(done);
     });
 
-    it("leaves unbroken false when the attribute is absent", (done: Mocha.Done) => {
+    it("leaves unbroken false when the attribute is absent", async () => {
         const xml: string = `<?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="4.0">
   <part-list><score-part id="P1"><part-name>Melody</part-name></score-part></part-list>
@@ -58,16 +56,14 @@ describe("MusicXML 4.0 arpeggio unbroken", () => {
       <notations><arpeggiate/></notations></note>
   </measure></part>
 </score-partwise>`;
-        osmd.load(xml).then(() => {
+        await osmd.load(xml);
             expect(arpeggio().Unbroken).to.equal(false);
             expect(arpeggio().Number).to.equal(1);
             expect(arpeggio().notes.length).to.equal(2);
-            done();
-        }).catch(done);
     });
 
-    it("continues the squiggle across the two staves of one part", (done: Mocha.Done) => {
-        osmd.load(TestUtils.getScore("test_mxl4_arpeggiate_unbroken_staves.musicxml")).then(() => {
+    it("continues the squiggle across the two staves of one part", async () => {
+        await osmd.load(TestUtils.getScore("test_mxl4_arpeggiate_unbroken_staves.musicxml"));
             osmd.render();
             const upper: Arpeggio = osmd.Sheet.SourceMeasures[0].VerticalSourceStaffEntryContainers[0]
                 .StaffEntries[0].VoiceEntries[0].Notes[0].Arpeggio;
@@ -95,12 +91,10 @@ describe("MusicXML 4.0 arpeggio unbroken", () => {
             expect(origins.length).to.be.greaterThan(0);
             expect(origins.some((y: number): boolean => y > upperBottom && y < lowerTop),
                 "at least one squiggle sits in the gap").to.equal(true);
-            done();
-        }).catch(done);
     });
 
-    it("continues the squiggle when each staff has only one note", (done: Mocha.Done) => {
-        osmd.load(TestUtils.getScore("test_mxl4_arpeggiate_unbroken_single.musicxml")).then(() => {
+    it("continues the squiggle when each staff has only one note", async () => {
+        await osmd.load(TestUtils.getScore("test_mxl4_arpeggiate_unbroken_single.musicxml"));
             osmd.render();
             const upper: Arpeggio = osmd.Sheet.SourceMeasures[0].VerticalSourceStaffEntryContainers[0]
                 .StaffEntries[0].VoiceEntries[0].Notes[0].Arpeggio;
@@ -122,8 +116,6 @@ describe("MusicXML 4.0 arpeggio unbroken", () => {
             expect(origins.some((y: number): boolean => y > upperBottom && y < lowerTop),
                 "a squiggle sits in the gap").to.equal(true);
             expect(origins.some((y: number): boolean => y > lowerTop), "a squiggle sits on the lower staff").to.equal(true);
-            done();
-        }).catch(done);
     });
 });
 

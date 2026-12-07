@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { expect } from "vitest";
 import log from "loglevel";
 import { TestUtils } from "../../../Util/TestUtils";
 import { OpenSheetMusicDisplay } from "../../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";

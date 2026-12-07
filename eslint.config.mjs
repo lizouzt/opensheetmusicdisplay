@@ -11,14 +11,13 @@ export default defineConfig(
         ignores: ["webpack*.js",
             "**/*.d.ts",
             "*_min.ts",
-            ".karma_temp/",
+            ".karma_temp/", // karma's bundles, left in checkouts that ran karma before
             ".claude/",
             ".tmp/",
             "build/",
             "demo/",
             "fork-demo/dist/",
             "export/",
-            "karma.conf.js",
             "osmd-native/",
             "react-native/",
             "src/SamplePlayerPatch/",
@@ -187,9 +186,7 @@ export default defineConfig(
         files: ["test/**/*.ts"],
         languageOptions: {
             globals: {
-                ...globals.mocha,
-                chai: "readonly",
-                Mocha: "readonly",
+                ...globals.vitest,
             },
         },
     },
@@ -213,12 +210,11 @@ export default defineConfig(
         },
     },
     {
-        files: ["test/Util/*.js", "test/Util/*.mjs", "test/performance/*.mjs"],
+        files: ["test/Util/*.js", "test/Util/*.mjs", "test/performance/*.mjs", "test/Package/*.mjs"],
         languageOptions: {
             globals: {
                 ...globals.browser,
                 ...globals.node,
-                ...globals.mocha,
             },
         },
         rules: {

@@ -16,6 +16,7 @@ import { TechnicalInstruction } from "./Instructions";
 import { Glissando } from "../../MusicalScore/VoiceData/Glissando";
 import { NoteBend } from "./NoteBend";
 import { NoteListen } from "./MusicXml4Annotations";
+import { PlacementEnum } from "./Expressions/AbstractExpression";
 
 /** A numbered harmonic on one note. kind is "natural" or "artificial" when the score says so. */
 export interface NoteHarmonic {
@@ -71,6 +72,7 @@ export class Note {
     private beam: Beam;
     private tuplet: Tuplet;
     private tie: Tie;
+    private noteTies: Tie[] = [];
     private glissando: Glissando;
     private slurs: Slur[] = [];
     private playbackInstrumentId: string = undefined;
@@ -227,12 +229,31 @@ export class Note {
     public set NoteGlissando(value: Glissando) {
         this.glissando = value;
     }
+    /** The tie added last, when this note belongs to several ties or techniques. */
     public get NoteTie(): Tie {
         return this.tie;
     }
     public set NoteTie(value: Tie) {
         this.tie = value;
+        if (!value) {
+            this.noteTies.length = 0;
+        } else if (!this.noteTies.includes(value)) {
+            this.noteTies.push(value);
+        }
     }
+    /** All ties/techniques containing this note. A technique endpoint can also start a sustain.
+     * NoteTie returns the tie added last; graphical tie creation uses this complete list.
+     * Clearing NoteTie also clears these memberships for outgoing graphical tie creation.
+     */
+    public get NoteTies(): readonly Tie[] {
+        return this.noteTies;
+    }
+    /** If the note ends a tie that has no start note, e.g. the first note of a second ending (volta),
+     *  tied from the note before the first ending (#713): the direction of that tie, given in the MusicXML
+     *  (PlacementEnum.NotYetDefined if none). Undefined if there is no such tie.
+     *  The tie is drawn into the note from the left, like the part of a tie continued in the next system.
+     */
+    public TieStopWithoutStartDirection: PlacementEnum;
     public get NoteSlurs(): Slur[] {
         return this.slurs;
     }
@@ -251,6 +272,15 @@ export class Note {
     public set PrintObject(value: boolean) {
         this.printObject = value;
     }
+    /** Whether the note is drawn: it's not hidden (PrintObject), or EngravingRules.RenderHiddenNotes draws hidden notes too,
+     *  and its voice isn't hidden in its shown instrument (Voice.isHiddenInShownInstrument(), not drawn with RenderHiddenNotes
+     *  either). The notes of a hidden instrument stay visible: the instrument isn't drawn as a whole.
+     *  Use this instead of PrintObject to decide what to draw.
+     *  This doesn't change with GraphicalNote.setVisible(): GraphicalNote.isVisible() also checks that. */
+    public isVisible(): boolean {
+        return (this.printObject || this.sourceMeasure?.Rules?.RenderHiddenNotes === true) &&
+            !this.voiceEntry?.ParentVoice?.isHiddenInShownInstrument();
+    }
     /** Whether this note's own notehead is hidden (e.g. print-object="no" or notehead "none") but there is a
      * visible note on the same staff line in another voice at the same staff entry - i.e. a unison whose visible
      * notehead this note shares. Used to render such a note like a visible one instead of dropping it: its beam
@@ -266,10 +296,14 @@ export class Note {
 
     /** The visible note in another voice whose notehead this note shares (see
      * {@link sharesNoteheadWithVisibleUnisonNote}), or undefined if this note's own notehead is visible or
-     * there is no such note. */
+     * there is no such note. A note of a hidden voice (Voice.isHiddenInShownInstrument()) shares none: it isn't drawn
+     * at all, not even its stem, beam or tie at another voice's notehead. */
     public visibleUnisonNoteSharingNotehead(): Note {
-        if (this.printObject && this.notehead?.Shape !== NoteHeadShape.NONE) {
+        if (this.isVisible() && this.notehead?.Shape !== NoteHeadShape.NONE) {
             return undefined; // this note's own notehead is visible, nothing to share
+        }
+        if (this.voiceEntry?.ParentVoice?.isHiddenInShownInstrument()) {
+            return undefined;
         }
         // Grace notes are ornaments before a main note, not a note sounding simultaneously - they share their
         // staff entry with that main note, so don't treat that as a unison (would falsely keep their stem).
@@ -281,7 +315,7 @@ export class Note {
                 continue;
             }
             for (const otherNote of otherVoiceEntry.Notes) {
-                if (otherNote.printObject && otherNote.notehead?.Shape !== NoteHeadShape.NONE && otherNote.pitch &&
+                if (otherNote.isVisible() && otherNote.notehead?.Shape !== NoteHeadShape.NONE && otherNote.pitch &&
                     otherNote.pitch.FundamentalNote === this.pitch.FundamentalNote &&
                     otherNote.pitch.Octave === this.pitch.Octave) {
                     return otherNote; // visible note on the same staff line in another voice

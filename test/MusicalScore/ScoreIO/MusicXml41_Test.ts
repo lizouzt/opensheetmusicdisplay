@@ -1,5 +1,4 @@
-import { expect } from "chai";
-import log from "loglevel";
+import { expect } from "vitest";
 import { OpenSheetMusicDisplay } from "../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
 import { TestUtils } from "../../Util/TestUtils";
 import { PartSymbol } from "../../../src/MusicalScore/VoiceData/PartSymbol";
@@ -53,7 +52,7 @@ describe("MusicXML 4.1 draft", () => {
         const brackets: NodeListOf<Element> = container.querySelectorAll("g.vf-bracket");
         expect(braces.length).to.equal(1);
         expect(brackets.length).to.equal(1);
-        const staves: NodeListOf<Element> = container.querySelectorAll("g.staffline");
+        const staves: NodeListOf<Element> = container.querySelectorAll("g.vf-stave");
         expect(staves.length).to.equal(3);
         const thirdStaffTop: number = Math.min(...pathYs(staves[2]));
         expect(Math.max(...pathYs(braces[0]))).to.be.lessThan(thirdStaffTop);
@@ -116,17 +115,9 @@ describe("MusicXML 4.1 draft", () => {
     });
 
     it("converts a deprecated timewise score and warns", async () => {
-        const messages: string[] = [];
-        const original: typeof log.warn = log.warn;
-        log.warn = ((message: string): void => {
-            messages.push(String(message));
-        }) as typeof log.warn;
-        try {
-            await osmd.load(TestUtils.getScore("test_mxl4_score_timewise.musicxml"));
-            osmd.render();
-        } finally {
-            log.warn = original;
-        }
+        const messages: string[] = TestUtils.catchLogs();
+        await osmd.load(TestUtils.getScore("test_mxl4_score_timewise.musicxml"));
+        osmd.render();
         expect(messages.some((message: string) => message.includes("score-timewise") && message.includes("deprecated"))).to.equal(true);
         const note: Note = osmd.Sheet.SourceMeasures[0].VerticalSourceStaffEntryContainers[0].StaffEntries[0].VoiceEntries[0].Notes[0];
         expect(note.Pitch.FundamentalNote).to.equal(NoteEnum.C);

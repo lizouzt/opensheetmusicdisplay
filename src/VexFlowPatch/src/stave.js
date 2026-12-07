@@ -638,26 +638,33 @@ export class Stave extends Element {
     let y;
 
     // Render lines
-    for (let line = 0; line < num_lines; line++) {
-      y = this.getYForLine(line);
-
-      const lineConfig = this.options.line_config[line];
+    // VexFlowPatch: in a group of their own (class vf-stave, like VexFlow 4 and 5 draw them) that has their style, e.g.
+    //   stroke="#000000", which the lines inherit (see SVGContext.openGroup() with attrs.strokeStyle): the group's stroke
+    //   attribute colors them, or a CSS rule for .vf-stave. A stave without a visible line (e.g. <staff-lines>0</staff-lines>)
+    //   gets no group.
+    if (this.options.line_config.slice(0, num_lines).some(lineConfig => lineConfig.visible)) {
       this.applyStyle();
-      if (lineConfig.visible) {
-        // line_config may set a MusicXML line-detail color or width for this line only
-        this.context.save();
-        if (lineConfig.strokeStyle) {
-          this.context.setStrokeStyle(lineConfig.strokeStyle);
+      this.context.openGroup('stave', undefined, { strokeStyle: true });
+      for (let line = 0; line < num_lines; line++) {
+        const lineConfig = this.options.line_config[line];
+        if (lineConfig.visible) {
+          y = this.getYForLine(line);
+          // line_config may set a MusicXML line-detail color or width for this line only
+          this.context.save();
+          if (lineConfig.strokeStyle) {
+            this.context.setStrokeStyle(lineConfig.strokeStyle);
+          }
+          if (lineConfig.lineWidth) {
+            this.context.setLineWidth(lineConfig.lineWidth);
+          }
+          this.context.beginPath();
+          this.context.moveTo(x, y);
+          this.context.lineTo(x + width, y);
+          this.context.stroke();
+          this.context.restore();
         }
-        if (lineConfig.lineWidth) {
-          this.context.setLineWidth(lineConfig.lineWidth);
-        }
-        this.context.beginPath();
-        this.context.moveTo(x, y);
-        this.context.lineTo(x + width, y);
-        this.context.stroke();
-        this.context.restore();
       }
+      this.context.closeGroup();
       this.restoreStyle();
     }
 

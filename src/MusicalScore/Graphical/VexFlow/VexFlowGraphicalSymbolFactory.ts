@@ -35,6 +35,7 @@ import { PlacementEnum } from "../../VoiceData/Expressions/AbstractExpression";
 import { VexFlowKeySignatureNote } from "./VexFlowKeySignatureNote";
 import { PointF2D } from "../../../Common/DataObjects/PointF2D";
 import { Label } from "../../Label";
+import { CollectionUtil } from "../../../Util/CollectionUtil";
 
 export class VexFlowGraphicalSymbolFactory implements IGraphicalSymbolFactory {
     /**
@@ -96,7 +97,7 @@ export class VexFlowGraphicalSymbolFactory implements IGraphicalSymbolFactory {
     public createExtraGraphicalMeasure(staffLine: StaffLine): GraphicalMeasure {
         const extraGraphicalMeasure: GraphicalMeasure = new VexFlowMeasure(staffLine.ParentStaff, undefined, staffLine);
         extraGraphicalMeasure.IsExtraGraphicalMeasure = true; // this also means that MeasureNumber < 0 because unchanged
-        extraGraphicalMeasure.ExtraGraphicalMeasurePreviousMeasure = staffLine.Measures.last();
+        extraGraphicalMeasure.ExtraGraphicalMeasurePreviousMeasure = CollectionUtil.getLastElement(staffLine.Measures);
         if (extraGraphicalMeasure.StaffSpaceScale !== 1 || extraGraphicalMeasure.NotationScale !== 1) {
             (extraGraphicalMeasure as VexFlowMeasure).resetLayout();
         }
@@ -233,9 +234,12 @@ export class VexFlowGraphicalSymbolFactory implements IGraphicalSymbolFactory {
                 continue;
             }
             let parentBbox: BoundingBox = graphicalStaffEntry.PositionAndShape;
+            const wholeRestNote: GraphicalNote = graphicalStaffEntry.graphicalVoiceEntries[0]?.notes[0];
             if (graphicalStaffEntry.graphicalVoiceEntries.length === 1 &&
                 graphicalStaffEntry.graphicalVoiceEntries[0].notes.length === 1 &&
-                graphicalStaffEntry.graphicalVoiceEntries[0].notes[0].sourceNote.isWholeRest()) {
+                (wholeRestNote.sourceNote.isWholeRest() || // drawn as a whole-measure rest: rests of the measure (drawRestOnlyMeasuresAsWholeMeasureRest)
+                    (wholeRestNote.sourceNote.isRest() && wholeRestNote.graphicalNoteLength.RealValue ===
+                        graphicalStaffEntry.parentMeasure.parentSourceMeasure.ActiveTimeSignature.RealValue))) {
                 // graphicalStaffEntry.graphicalVoiceEntries[0]?.notes[0]?.sourceNote.IsWholeMeasureRest // not yet set apparently
                 // whole measure rests: position at start of measure instead of middle like the rest note
                 // xShift -= graphicalStaffEntry.PositionAndShape.RelativePosition.x; // unfortunately relative x is 0 here

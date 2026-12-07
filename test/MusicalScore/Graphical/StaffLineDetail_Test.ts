@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { expect } from "vitest";
 import { TestUtils } from "../../Util/TestUtils";
 import { OpenSheetMusicDisplay } from "../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
 import { StaffLineDetail } from "../../../src/MusicalScore/VoiceData/Staff";
@@ -23,7 +23,7 @@ describe("MusicXML 4.0 staff line details", () => {
 
     /** Horizontal staff-line paths, as y and stroke. */
     function staffLinePaths(): { y: number, stroke: string, width: string }[] {
-        const paths: SVGPathElement[] = Array.from(container.querySelectorAll("g.staffline path"));
+        const paths: SVGPathElement[] = Array.from(container.querySelectorAll("g.vf-stave path"));
         const lines: { y: number, stroke: string, width: string }[] = [];
         for (const path of paths) {
             const command: string = path.getAttribute("d") ?? "";
@@ -65,7 +65,8 @@ describe("MusicXML 4.0 staff line details", () => {
         const colored: { y: number, stroke: string, width: string } = lines.find(
             (line: { stroke: string }): boolean => line.stroke === "#aa0000");
         expect(colored, "line 3 is red").to.not.equal(undefined);
-        expect(colored.width, "4 tenths is still 1px").to.equal("1");
+        // A 1px stroke matches the staff-line group's width, so the path inherits it and omits stroke-width.
+        expect(colored.width === "" || colored.width === "1", "4 tenths is still 1px").to.equal(true);
         expect(colored.y, "line 3 is two staff spaces below the top line").to.be.closeTo(ys[0] + 24, 0.2);
     });
 });

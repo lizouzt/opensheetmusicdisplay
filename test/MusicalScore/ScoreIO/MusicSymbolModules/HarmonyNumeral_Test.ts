@@ -1,5 +1,4 @@
-import { expect } from "chai";
-import log from "loglevel";
+import { expect } from "vitest";
 import { OpenSheetMusicDisplay } from "../../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
 import { TestUtils } from "../../../Util/TestUtils";
 import { ChordSymbolContainer, HarmonyArrangement, HarmonyChord } from "../../../../src/MusicalScore/VoiceData/ChordSymbolContainer";
@@ -59,11 +58,7 @@ describe("Harmony numerals", () => {
     });
 
     it("still draws a deprecated function, and warns", async () => {
-        const warnings: string[] = [];
-        const original: typeof log.warn = log.warn;
-        log.warn = ((...args: unknown[]) => {
-            warnings.push(args.map(arg => String(arg)).join(" "));
-        }) as typeof log.warn;
+        const warnings: string[] = TestUtils.catchLogs();
         const osmd: OpenSheetMusicDisplay = TestUtils.createOpenSheetMusicDisplay(TestUtils.getDivElement(document));
         try {
             await osmd.load(TestUtils.getScore("test_mxl4_function.musicxml"));
@@ -72,7 +67,6 @@ describe("Harmony numerals", () => {
             expect(drawnText(osmd)).to.equal("V7");
             expect(warnings.some(warning => warning.includes("<function>") && warning.includes("deprecated"))).to.equal(true);
         } finally {
-            log.warn = original;
             osmd.clear();
         }
     });

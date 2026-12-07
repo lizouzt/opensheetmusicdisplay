@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { expect } from "vitest";
 import { TestUtils } from "../../Util/TestUtils";
 import { OpenSheetMusicDisplay } from "../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
 import { NoteEnum } from "../../../src/Common/DataObjects/Pitch";
@@ -71,7 +71,7 @@ describe("MusicXML 4.0 octave doubling", () => {
         ]);
 
         osmd.render();
-        expect(container.querySelectorAll("g.vf-notehead").length, "the staff does not draw the sounding octave").to.equal(4);
+        expect(container.querySelectorAll(".vf-notehead").length, "the staff does not draw the sounding octave").to.equal(4);
     });
 
     it("stores a doubling one octave below when above is no", async () => {

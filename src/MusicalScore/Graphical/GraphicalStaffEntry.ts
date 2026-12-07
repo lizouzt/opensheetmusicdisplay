@@ -16,7 +16,6 @@ import {AbstractGraphicalInstruction} from "./AbstractGraphicalInstruction";
 import {GraphicalStaffEntryLink} from "./GraphicalStaffEntryLink";
 import {CollectionUtil} from "../../Util/CollectionUtil";
 import { GraphicalVoiceEntry } from "./GraphicalVoiceEntry";
-import { MusicSheetCalculator } from "./MusicSheetCalculator";
 import { Tie } from "../VoiceData/Tie";
 import { GraphicalLabel } from "./GraphicalLabel";
 import { SkyBottomLineCalculator } from "./SkyBottomLineCalculator";
@@ -104,7 +103,7 @@ export abstract class GraphicalStaffEntry extends GraphicalObject {
         // and handleTie() doesn't draw a tie to a hidden note.
         // If the hidden one of the two is the tie note, its tie is drawn at the visible note whose notehead it shares:
         // the source shows the same picture whichever of the two it hides, so that must not decide whether the tie is drawn.
-        const noteWithNotehead: Note = tieNote?.PrintObject === false ? tieNote.visibleUnisonNoteSharingNotehead() ?? tieNote : tieNote;
+        const noteWithNotehead: Note = tieNote?.isVisible() === false ? tieNote.visibleUnisonNoteSharingNotehead() ?? tieNote : tieNote;
         const ownGraphicalNote: GraphicalNote = this.findGraphicalNoteFromNote(noteWithNotehead);
         if (ownGraphicalNote) {
             return ownGraphicalNote;
@@ -264,7 +263,7 @@ export abstract class GraphicalStaffEntry extends GraphicalObject {
             }
         }
         // if not found in list, create new one and add to list:
-        const graphicalVoiceEntry: GraphicalVoiceEntry = MusicSheetCalculator.symbolFactory.createVoiceEntry(voiceEntry, this);
+        const graphicalVoiceEntry: GraphicalVoiceEntry = this.parentMeasure.parentSourceMeasure.Rules.SymbolFactory.createVoiceEntry(voiceEntry, this);
         this.graphicalVoiceEntries.push(graphicalVoiceEntry);
 
         return graphicalVoiceEntry;
@@ -282,7 +281,7 @@ export abstract class GraphicalStaffEntry extends GraphicalObject {
             }
         }
         // if not found in list, create new one and add to list:
-        const graphicalVoiceEntry: GraphicalVoiceEntry = MusicSheetCalculator.symbolFactory.createVoiceEntry(graphicalNote.sourceNote.ParentVoiceEntry, this);
+        const graphicalVoiceEntry: GraphicalVoiceEntry = graphicalNote.rules.SymbolFactory.createVoiceEntry(graphicalNote.sourceNote.ParentVoiceEntry, this);
         this.graphicalVoiceEntries.push(graphicalVoiceEntry);
 
         return graphicalVoiceEntry;

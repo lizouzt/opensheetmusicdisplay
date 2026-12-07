@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { expect } from "vitest";
 import { TestUtils } from "../../Util/TestUtils";
 import { OpenSheetMusicDisplay } from "../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
 import { SourceMeasure } from "../../../src/MusicalScore/VoiceData/SourceMeasure";
@@ -28,7 +28,7 @@ describe("MusicXML 4.0 staff size", () => {
     }
 
     function stemLength(): number {
-        const path: SVGPathElement = container.querySelector("g.vf-stem path");
+        const path: SVGPathElement = container.querySelector("path.vf-stem");
         const command: string = path.getAttribute("d") ?? "";
         const match: RegExpMatchArray = command.match(/M[0-9.]+ ([0-9.]+)L[0-9.]+ ([0-9.]+)/);
         return Math.abs(parseFloat(match[1]) - parseFloat(match[2]));
@@ -36,7 +36,7 @@ describe("MusicXML 4.0 staff size", () => {
 
     /** Top staff-line y of each staff, top staff first. */
     function staffTops(): number[] {
-        const groups: SVGElement[] = Array.from(container.querySelectorAll("g.staffline"));
+        const groups: SVGElement[] = Array.from(container.querySelectorAll("g.vf-stave"));
         const tops: number[] = [];
         for (const group of groups) {
             let top: number = Number.POSITIVE_INFINITY;
@@ -119,7 +119,7 @@ describe("MusicXML 4.0 staff size", () => {
 
         await osmd.load(score);
         osmd.render();
-        const scaledNote: number = boxWidth("g.vf-notehead path");
+        const scaledNote: number = boxWidth("path.vf-notehead");
         const scaledClef: number = boxWidth("g.vf-clef");
         const scaledTime: number = boxWidth("g.vf-timesignature");
         const scaledStem: number = stemLength();
@@ -127,7 +127,7 @@ describe("MusicXML 4.0 staff size", () => {
         osmd.clear();
         await osmd.load(plain);
         osmd.render();
-        expect(scaledNote / boxWidth("g.vf-notehead path"), "noteheads follow scaling 80").to.be.closeTo(0.8, 0.05);
+        expect(scaledNote / boxWidth("path.vf-notehead"), "noteheads follow scaling 80").to.be.closeTo(0.8, 0.05);
         expect(scaledClef / boxWidth("g.vf-clef"), "the clef follows scaling 80").to.be.closeTo(0.8, 0.05);
         expect(scaledTime / boxWidth("g.vf-timesignature"), "the time signature follows scaling 80").to.be.closeTo(0.8, 0.05);
         expect(scaledStem / stemLength(), "stems follow scaling 80").to.be.closeTo(0.8, 0.05);
@@ -179,7 +179,7 @@ describe("MusicXML 4.0 staff size", () => {
         expect(thirdMeasure.getStaffSpaceScale(0), "a measure with no staff-size inherits the previous one").to.equal(1);
         expect(thirdMeasure.getNotationScale(0)).to.equal(0.5);
         osmd.render();
-        const noteheads: SVGGraphicsElement[] = Array.from(container.querySelectorAll("g.vf-notehead path"));
+        const noteheads: SVGGraphicsElement[] = Array.from(container.querySelectorAll("path.vf-notehead"));
         expect(noteheads[1].getBBox().width / noteheads[0].getBBox().width, "only the later note follows scaling 50").to.be.closeTo(0.5, 0.05);
         expect(noteheads[2].getBBox().width / noteheads[0].getBBox().width, "the inherited measure stays at scaling 50").to.be.closeTo(0.5, 0.05);
         const gaps: number[] = staffLineGaps();

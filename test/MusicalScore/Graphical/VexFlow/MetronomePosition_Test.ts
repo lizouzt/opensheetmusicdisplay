@@ -1,6 +1,7 @@
-import {expect} from "chai";
+import {expect} from "vitest";
 import {TestUtils} from "../../../Util/TestUtils";
 import {OpenSheetMusicDisplay} from "../../../../src/OpenSheetMusicDisplay/OpenSheetMusicDisplay";
+import {InstantaneousTempoExpression} from "../../../../src/MusicalScore/VoiceData/Expressions/InstantaneousTempoExpression";
 import {StaffLine} from "../../../../src/MusicalScore/Graphical/StaffLine";
 import {unitInPixels} from "../../../../src/MusicalScore/Graphical/VexFlow/VexFlowMusicSheetDrawer";
 
@@ -120,15 +121,27 @@ describe("Metronome position rendering", (): void => {
 
     it("keeps different printed marks and deduplicates identical note equations", async (): Promise<void> => {
         await osmd.load(score(bpm(80) + bpm(96) + bpm(80, "half") +
-            bpm(80, "quarter", "<beat-unit-dot/>") + note("C", 4, "whole")));
+            bpm(80, "quarter", "<beat-unit-dot/>") +
+            bpm(80, "quarter", "<beat-unit-dot/><beat-unit-dot/>") + note("C", 4, "whole")));
         osmd.render();
         const boxes: DOMRect[] = marks();
-        expect(boxes.length).to.equal(4);
+        expect(boxes.length).to.equal(5);
         for (let i: number = 0; i < boxes.length; i++) {
             for (let j: number = i + 1; j < boxes.length; j++) {
                 expect(separate(boxes[i], boxes[j])).to.equal(true);
             }
         }
+
+        const renderedMarks: NodeListOf<SVGGraphicsElement> = div.querySelectorAll<SVGGraphicsElement>(".vf-stavetempo");
+        expect(renderedMarks[4].querySelectorAll("path").length, "the second beat-unit dot is drawn").to.equal(
+            renderedMarks[3].querySelectorAll("path").length + 1);
+        expect(osmd.Sheet.SourceMeasures[0].TempoInBPM, "double-dotted quarter = 80").to.equal(140);
+        const doubleDotted: InstantaneousTempoExpression = osmd.Sheet.SourceMeasures[0].TempoExpressions[4].InstantaneousTempo;
+        expect(doubleDotted.dotted).to.equal(true);
+        doubleDotted.dotted = false;
+        expect(doubleDotted.TempoInQuarterNotesPerMinute).to.equal(80);
+        doubleDotted.dotted = true;
+        expect(doubleDotted.TempoInQuarterNotesPerMinute).to.equal(120);
 
         const left: string = "<metronome-note><metronome-type>quarter</metronome-type></metronome-note>";
         const equals: string = "<metronome-relation>equals</metronome-relation>";
@@ -153,7 +166,6 @@ describe("Metronome position rendering", (): void => {
 
     it("separates nearby marks with the geometric skyline", async (): Promise<void> => {
         osmd.EngravingRules.UseGeometricSkyBottomLineCalculation = true;
-        osmd.EngravingRules.AlwaysSetPreferredSkyBottomLineBackendAutomatically = false;
         await osmd.load(TestUtils.getScore("test_metronome_close_positions.musicxml"));
         osmd.render();
         expect(marks().length).to.equal(2);
@@ -175,6 +187,34 @@ describe("Metronome position rendering", (): void => {
         }
     });
 
+    // Tempo text goes above the staff, also without a placement attribute, and a mark at its time rises over it. Before fix,
+    // the calculator set the text's placement to above only after placing the marks: the first render placed the mark lower,
+    // as if the text were below the staff, and the next render (e.g. on a resize) or a render after updateGraphic() higher.
+    it("lifts a mark over tempo text without a placement attribute like over text placed above, also when rendering again", async (): Promise<void> => {
+        /** The direction with tempo text and a metronome mark, the given placement attribute (or none). */
+        function tempo(placement: string): string {
+            return `<direction${placement}><direction-type><words>Adagio</words></direction-type>` +
+                "<direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>60</per-minute></metronome></direction-type></direction>";
+        }
+        /** The distance between the mark and the tempo text below it, in pixels. */
+        function gapAboveText(): number {
+            const text: SVGGraphicsElement = Array.from(div.querySelectorAll<SVGGraphicsElement>("text"))
+                .find((element: SVGGraphicsElement): boolean => element.textContent.trim() === "Adagio");
+            return inkBox(text).top - marks()[0].bottom;
+        }
+        await osmd.load(score(tempo(' placement="above"') + note("C", 4, "whole")));
+        osmd.render();
+        const gapToTextAbove: number = gapAboveText();
+        await osmd.load(score(tempo("") + note("C", 4, "whole")));
+        osmd.render();
+        expect(gapAboveText(), "without a placement attribute").to.be.closeTo(gapToTextAbove, 0.01);
+        osmd.render();
+        expect(gapAboveText(), "without a placement attribute, rendered again").to.be.closeTo(gapToTextAbove, 0.01);
+        osmd.updateGraphic();
+        osmd.render();
+        expect(gapAboveText(), "without a placement attribute, after updateGraphic()").to.be.closeTo(gapToTextAbove, 0.01);
+    });
+
     it("places an end-of-measure mark on the next system and respects the drawing range", async (): Promise<void> => {
         await osmd.load(score(note("C", 4, "whole") + bpm(96), "",
             `<measure number="2"><print new-system="yes"/>${note("D", 4, "whole")}</measure>`));
@@ -187,6 +227,19 @@ describe("Metronome position rendering", (): void => {
         osmd.setOptions({drawFromMeasureNumber: 2});
         osmd.render();
         expect(marks().length).to.equal(1);
+    });
+
+    it("lifts a rehearsal mark at the same measure start above the mark", async (): Promise<void> => {
+        // the mark is raised over the tempo text, to where the rehearsal mark is drawn by default: its box covered the number
+        await osmd.load(score(`<direction placement="above"><direction-type><rehearsal>A</rehearsal></direction-type></direction>
+            <direction placement="above"><direction-type><words>Allegro</words></direction-type><sound tempo="120"/></direction>` +
+            bpm(120) + note("C") + note("D") + note("E") + note("F")));
+        osmd.render();
+        expect(marks().length).to.equal(1);
+        const rehearsalMark: DOMRect = inkBox(div.querySelector<SVGGraphicsElement>(".vf-stavesection"));
+        expect(rehearsalMark.right, "the marks overlap horizontally").to.be.greaterThan(marks()[0].left);
+        expect(rehearsalMark.left, "the marks overlap horizontally").to.be.lessThan(marks()[0].right);
+        expect(rehearsalMark.bottom).to.be.lessThan(marks()[0].top);
     });
 
     it("keeps a note equation inside the right edge of its staffline", async (): Promise<void> => {

@@ -18,7 +18,9 @@
   </part-list>
   <part id="P1">
     <measure number="1">
-      <print><staff-divide type="down" color="#AA0000"/></print>
+      <direction>
+        <direction-type><staff-divide type="down" color="#AA0000"/></direction-type>
+      </direction>
       <attributes>
         <divisions>1</divisions>
         <key><fifths>0</fifths></key>
@@ -32,7 +34,9 @@
       </note>
     </measure>
     <measure number="2">
-      <print><staff-divide type="up-down"/></print>
+      <direction>
+        <direction-type><staff-divide type="up-down"/></direction-type>
+      </direction>
       <note>
         <pitch><step>D</step><octave>4</octave></pitch>
         <duration>4</duration>

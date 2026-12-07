@@ -38,6 +38,9 @@ jobs:
       - name: Check release samples
         run: node tools/check-release-samples.mjs
 
+      - name: Validate MusicXML 4 test scores
+        run: node tools/check-mxl4-xsd.mjs
+
       - name: Upload fork demo
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

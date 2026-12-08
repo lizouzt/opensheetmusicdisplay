@@ -57,6 +57,41 @@ describe("Harmony numerals", () => {
         osmd.clear();
     });
 
+    function numeralWithInversion(inversion: string): string {
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Melody</part-name></score-part></part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><key><fifths>0</fifths></key>
+      <time><beats>4</beats><beat-type>4</beat-type></time>
+      <clef><sign>G</sign><line>2</line></clef></attributes>
+    <harmony>
+      <numeral><numeral-root text="V">5</numeral-root></numeral>
+      <kind>major</kind>
+      ${inversion}
+    </harmony>
+    <note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+  </measure></part>
+</score-partwise>`;
+    }
+
+    it("prints inversion text on a plain numeral, and skips the number when text is absent", async () => {
+        const withText: OpenSheetMusicDisplay = TestUtils.createOpenSheetMusicDisplay(TestUtils.getDivElement(document));
+        await withText.load(numeralWithInversion('<inversion text="6">1</inversion>'));
+        const printed: ChordSymbolContainer = chordContainers(withText.Sheet)[0];
+        expect(printed.HarmonyChords[0].InversionText).to.equal("6");
+        expect(drawnText(withText)).to.equal("V6");
+        withText.clear();
+
+        const withoutText: OpenSheetMusicDisplay = TestUtils.createOpenSheetMusicDisplay(TestUtils.getDivElement(document));
+        await withoutText.load(numeralWithInversion("<inversion>1</inversion>"));
+        const silent: ChordSymbolContainer = chordContainers(withoutText.Sheet)[0];
+        expect(silent.NumeralText).to.equal("V");
+        expect(silent.HarmonyChords).to.deep.equal([]);
+        expect(drawnText(withoutText)).to.equal("V");
+        withoutText.clear();
+    });
+
     it("still draws a deprecated function, and warns", async () => {
         const warnings: string[] = TestUtils.catchLogs();
         const osmd: OpenSheetMusicDisplay = TestUtils.createOpenSheetMusicDisplay(TestUtils.getDivElement(document));

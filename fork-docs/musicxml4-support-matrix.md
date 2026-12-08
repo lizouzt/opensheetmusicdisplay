@@ -8,7 +8,7 @@
 - 测试文件由本项目编写，放在 `test/data/test_mxl4_*`。`version` 为 `4.0` 或 `4.1`，预期渲染写在 `<identification><miscellaneous>`。2026-10-15 用 `xmllint --nonet --schema` 校验：全部 `test_mxl4_*.musicxml` 通过 `musicxml.xsd`；`test_mxl4_packaging.mxl` 里的 `META-INF/container.xml` 通过 `container.xsd`，其中的 `score.musicxml` 与 `P1.musicxml` 通过 `musicxml.xsd`。`mimetype` 是压缩包的第一个条目，存储方式为不压缩，内容为 `application/vnd.recordare.musicxml`。
 - 运行方式：用构建产物 `build/opensheetmusicdisplay.min.js`，在 jsdom 里以 SVG 后端加载并渲染。记录控制台 error/warn、`SheetErrors`、声部移调、和弦文本、踏板与波浪线等表达式、音符上的变音记号、演奏乐器、琶音类型、连线和符干方向。渲染图在 `fork-docs/evidence/`。
 - 空的 `<multiple-rest>` 不能通过 XSD，仓库里只保留内容为 `2` 的合法文件。空元素只在内存中探测，不提交。
-- 判定只用这五档：完整支持、部分支持、不支持、忽略但不报错、报错。完整支持目前包括 `<metronome print-object>` 的印刷行为、多个 rootfile 时选中第一份 MusicXML、踏板 `discontinue` / `resume`、级数和弦的排列、低音分隔和弃用的 `<function>`、`<measure-numbering>` 的四种属性、`credit-type` 为 `part name`、从第 1 小节开始的 ending，编号到 16 的连线、`<line-detail>` 的隐藏、颜色和线宽、`enclosure="inverted-bracket"`、`<double above>` 的八度重叠，`direction` / `harmony` 的 `system`、`<level type>`、`repeat@after-jump`，以及空的 `<multiple-rest>`。明细见文末汇总。
+- 判定只用这五档：完整支持、部分支持、不支持、忽略但不报错、报错。完整支持目前包括 `<metronome print-object>` 的印刷行为、多个 rootfile 时选中第一份 MusicXML、踏板 `discontinue` / `resume`、级数和弦的排列、`<inversion text>`、低音分隔和弃用的 `<function>`、`<measure-numbering>` 的四种属性、`credit-type` 为 `part name`、从第 1 小节开始的 ending，编号到 16 的连线、`<line-detail>` 的隐藏、颜色和线宽、`enclosure="inverted-bracket"`、`<double above>` 的八度重叠，`direction` / `harmony` 的 `system`、`<level type>`、`repeat@after-jump`，以及空的 `<multiple-rest>`。明细见文末汇总。
 
 版权：这些文件是本项目自写的最小乐谱，按 `SAMPLE_COPYRIGHT_AUDIT.md` 为 A 级。没有复制受版权保护的乐谱。
 
@@ -87,7 +87,7 @@
 | `<direction system>` | [direction](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/direction/)，[Issue 37](https://github.com/w3c-cg/musicxml/issues/37) | `test/data/test_mxl4_system_attribute.musicxml`；断言在 `SystemRelation_Test.ts` | 完整支持 | `only-top` 放到这个声部的最上谱表，`only-bottom` 放到最下谱表。单谱表测试谱上 “Solo” 仍在原处，`SystemRelation` 为 `only-top`。`also-top`、`also-bottom` 和 `none` 留在 `<staff>` 指定的谱表，不画第二次，也不搬到另一个乐器。[evidence](evidence/test_mxl4_system_attribute.svg) | WP-6 |
 | `<ending system>` | [ending](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/)，[Issue 37](https://github.com/w3c-cg/musicxml/issues/37) | `test/data/test_mxl4_system_attribute.musicxml`；断言在 `CreditAndEnding_Test.ts` | 完整支持 | 第 1 小节的 ending 起点被保存，对齐是 Begin，`SystemRelation` 为 `only-top`，编号是 1。SVG 文本含 “1”，不再出现 `LastRepetitionInstructions` 的 TypeError。单谱表上 `only-top` 就是最上谱表。`only-bottom` 和 `also-*` 这一片还不改位置。[evidence](evidence/test_mxl4_system_attribute.svg) | WP-6 |
 | `<harmony system>` | [harmony](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/harmony/)，[Issue 37](https://github.com/w3c-cg/musicxml/issues/37) | `test/data/test_mxl4_system_attribute.musicxml`；断言在 `SystemRelation_Test.ts` | 完整支持 | `only-top` 放到这个声部的最上谱表，`only-bottom` 放到最下谱表。单谱表测试谱上和弦 “C” 仍在原处，`SystemRelation` 为 `only-top`。`also-top`、`also-bottom` 和 `none` 留在 `<staff>` 指定的谱表，不画第二次，也不搬到另一个乐器。[evidence](evidence/test_mxl4_system_attribute.svg) | WP-6 |
-| `<inversion text>` | [inversion](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/inversion/)，[Issue 295](https://github.com/w3c-cg/musicxml/issues/295) | `test/data/test_mxl4_numeral.musicxml` | 忽略但不报错 | `text="6"` 不在 SVG 中。绘制结果只有 “V”。 | WP-4 |
+| `<inversion text>` | [inversion](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/inversion/)，[Issue 295](https://github.com/w3c-cg/musicxml/issues/295) | `test/data/test_mxl4_numeral.musicxml`；断言在 `HarmonyNumeral_Test.ts` | 完整支持 | `text="6"` 记在 `HarmonyChord.InversionText`，接在级数后面。画出的第一行是 “bV6 on G”，下一行是 “/ ii”。没有 `text` 时不另印转位数字。[evidence](evidence/test_mxl4_numeral.svg) | WP-4 |
 | `<level type>` | [level](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/level/)，[Issue 288](https://github.com/w3c-cg/musicxml/issues/288) | `test/data/test_mxl4_level_type.musicxml`；断言在 `LevelType_Test.ts` | 完整支持 | 方向上的 `<level>` 记在表达式上。测试谱文字是 “source A”，`type` 是 `start`。属性缺省时记成 `single`。这是编辑说明，不画出来；“dolce” 仍画出。括号和方括号不画。[evidence](evidence/test_mxl4_level_type.svg) | WP-6 |
 | `<arpeggiate unbroken>` | [arpeggiate](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/arpeggiate/)，[Issue 281](https://github.com/w3c-cg/musicxml/issues/281) | `test/data/test_mxl4_arpeggiate_unbroken.musicxml`、`test/data/test_mxl4_arpeggiate_unbroken_staves.musicxml`、`test/data/test_mxl4_arpeggiate_unbroken_single.musicxml`；断言在 `ArpeggioUnbroken_Test.ts` | 部分支持 | `number` 缺省是 1。没有该属性时 `Unbroken` 为 false。单谱表三个音仍是一条无方向琶音，不往谱表外延伸。[evidence](evidence/test_mxl4_arpeggiate_unbroken.svg)。同一声部上下两条谱、`number` 相同且都是 `unbroken="yes"` 时，两条谱上的波浪之间补同样的字形，x 与两侧对齐。跨谱表测试谱这 6 个字形的 y 为 185.34944、195.34944、205.34944、215.34944、225.34944、235.34944，x 为 189.810720625。高音谱底线 y 是 205.5，低音谱顶线 y 是 245.5，所以后三个落在两条谱之间。没有 `unbroken` 的和弦不补。一边只有一个音时，VexFlow 不画 stroke，所以整列波浪从高音谱的音画到低音谱的音，中间穿过间隙；高音谱底线之上、两条谱之间、低音谱顶线之下都有字形。刷弦（brush）仍不跨谱表。[evidence](evidence/test_mxl4_arpeggiate_unbroken_staves.svg) | WP-6 |
 
@@ -140,10 +140,10 @@
 
 | 判定 | 行数 | 说明 |
 |---|---|---|
-| 完整支持 | 59 | 先前的 37 行，加上音乐会调的四行（`<concert-score>`、`<for-part>`、`<part-clef>`、`<part-transpose>`），以及 WP-8 的听音、摇摆、演奏者、乐器声响、换乐器、一音多乐器和 IPA |
+| 完整支持 | 60 | 先前的 37 行，加上音乐会调的四行（`<concert-score>`、`<for-part>`、`<part-clef>`、`<part-transpose>`），WP-8 的听音、摇摆、演奏者、乐器声响、换乐器、一音多乐器和 IPA，以及 `<inversion text>` |
 | 部分支持 | 16 | 波浪线、琶音、谱号 none、小节线上的多个 segno / coda、两行 `<part-link>`、`<staff-size>`、推弦的 `shape` 和 `release`、`<staff-divide>`、打击乐五个 `smufl`，以及中世纪/基辅变音的 `smufl` |
 | 不支持 | 0 | 没有了 |
-| 忽略但不报错 | 2 | `mimetype` 和 `<inversion text>`。文件能加载，这两项没有进入模型或画面，也没有控制台错误 |
+| 忽略但不报错 | 1 | `mimetype`。有该条目时能读主乐谱；不校验内容，缺了它的旧 `.mxl` 也能读，也没有控制台错误 |
 | 报错 | 0 | 没有了 |
 | 不适用 | 3 | XML catalog，以及 DTD 换 XSD（打包和弃用各一行，是同一件事） |
 

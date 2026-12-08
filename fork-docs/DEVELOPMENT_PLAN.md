@@ -166,7 +166,9 @@ xmllint --noout --schema /tmp/w3c-musicxml/schema/musicxml.xsd test/data/test_mx
 ### 阶段 4：回归与兼容
 
 1. 在上游全部 `test/data` 样例和全部 `test_mxl4_*` 文件上跑视觉回归，确认没有意外差异。这些结果只在内部比对，对外只发布文字结论和清单内文件的图片（见阶段 1 第 5 步）。
-2. 准备一组 4.0 真实导出文件来验证兼容性：只能用我们自己在 MuseScore 4、Dorico、Sibelius、Finale 里新建并导出的文件，内容必须是自写的旋律或公有领域旋律（且由我们自行录入），按 A 级登记进 `fork-docs/release-samples.csv`。2026-12-08 确认：从网络下载到本机的乐谱不能完成这一步，写进 `.gitignore` 也不行。验收只认我们自己导出并登记的文件。作品进入公有领域不等于编码文件有再分发授权；来源无法证明、或来自用户上传站点的文件，按 `SAMPLE_COPYRIGHT_AUDIT.md` 为 B 或 C，不收录。
+2. 准备 4.0 真实导出文件来验证兼容性。2026-12-08 由所有者确定：只做本机已安装的 MuseScore，Dorico、Sibelius、Finale 不再纳入。文件必须是我们自己的旋律，由 MuseScore 导出，按 A 级登记进 `fork-docs/release-samples.csv`。从网络下载到本机的乐谱不能完成这一步，写进 `.gitignore` 也不行。作品进入公有领域不等于编码文件有再分发授权；来源无法证明、或来自用户上传站点的文件，按 `SAMPLE_COPYRIGHT_AUDIT.md` 为 B 或 C，不收录。
+
+   已完成：MuseScore Studio 4.7.8 导出 `test/data/test_mxl4_musescore_export.musicxml`（`version="4.0"`，通过 `tools/schema/musicxml-4.0` 的 XSD）。曲名 “Export check”，作曲者 “opensheetmusicdisplay fork”，G 大调、4/4、17 个音的自写旋律。OSMD 加载成功，画出高音谱号、一个升号和 17 个符头，见 `fork-docs/evidence/test_mxl4_musescore_export.svg`。音符写在 MuseScore 工程里，MusicXML 由该版本的命令行导出器写出。
 3. 性能：选一个大乐谱，对比改动前后的加载和渲染时间（上游有 `test/performance` 可参考），回退不超过 5%。
 
 ### 阶段 5：上游协作（已取消）

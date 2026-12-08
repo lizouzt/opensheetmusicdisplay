@@ -46,7 +46,7 @@
 
 阶段 4.1 已按 `3bfed9f0` 重跑，文字结论在 `fork-docs/visual-regression.md` 的 2026-12-07 一节。共同图片 556 张里 521 张相同；差异来自本 fork 已有的小节号、`<staff-size>` 和 `test_mxl4_*` 绘制。图片不入库。
 
-阶段 4.2 的 MuseScore / Dorico / Sibelius / Finale 自建导出仍未做：这台环境没有这些软件，也不下载别人的乐谱。
+阶段 4.2：2026-12-08，本机 MuseScore Studio 4.7.8 导出 `test/data/test_mxl4_musescore_export.musicxml`。`version="4.0"`，XSD 通过。OSMD 加载成功并画出 17 个符头。Dorico、Sibelius、Finale 由所有者决定不再纳入。下载乐谱不能代替这一步。
 
 公开 demo 已在 <https://lizouzt.github.io/opensheetmusicdisplay/>（GitHub Pages，`build_type` 为 workflow）。这次查看时页面是 2026-11-03 10:23（Asia/Taipei）的构建，标题为 “Fork demo (not the official OSMD demo)”。把本次 `release` 推上去之后，`release-samples` 工作流会再部署一次。
 

@@ -50,4 +50,4 @@
 
 公开 demo 已在 <https://lizouzt.github.io/opensheetmusicdisplay/>（GitHub Pages，`build_type` 为 workflow）。这次查看时页面是 2026-11-03 10:23（Asia/Taipei）的构建，标题为 “Fork demo (not the official OSMD demo)”。把本次 `release` 推上去之后，`release-samples` 工作流会再部署一次。
 
-阶段 6.3 的 npm 包名是 `osmdplusv4`（H4，2026-12-07 确定）。脚本标签的全局变量和 `build/opensheetmusicdisplay.min.js` 文件名保持不变。阶段 6.4 的 GitHub Pages 工作流已在仓库里，站点要所有者在 Settings → Pages 把 Source 设为 GitHub Actions 之后才会出现。阶段 5 和 H5 已取消，不向上游提拉取请求。H2 / H3 仍由所有者决定，不改写历史。
+阶段 6.3 的 npm 包名是 `osmdplusv4`（H4，2026-12-07 确定）。脚本标签的全局变量和 `build/opensheetmusicdisplay.min.js` 文件名保持不变。阶段 6.4 的 GitHub Pages 工作流已在仓库里，站点要所有者在 Settings → Pages 把 Source 设为 GitHub Actions 之后才会出现。阶段 5 和 H5 已取消，不向上游提拉取请求；2026-12-08 已写入 `DEVELOPMENT_PLAN.md` 正文。H2 / H3 于 2026-12-08 确定：不重写 Mini-OSMD 历史。中英文 README 顶部已指向本仓库（`main` `ecef57f`）。GitHub 的归档标记尚未设置：这台机器没有可用的 API 凭据。阶段 4.2 不能改成下载乐谱到本机再忽略这些文件。
